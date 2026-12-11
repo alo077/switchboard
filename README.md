@@ -8,21 +8,24 @@ Requires **Node.js 22+** (uses built-in `node:sqlite`).
 
 > **Repository Access**: While `alo077/switchboard` is set to **Private**, only authenticated GitHub collaborators (via GitHub HTTPS / SSH credentials) can install from it. Switch repository visibility to **Public** on GitHub to let anyone install directly.
 
-### Run directly from GitHub with `npx`
+### Install globally from GitHub
 ```bash
-npx github:alo077/switchboard
-```
-
-### Or install globally from GitHub
-```bash
-npm install -g github:alo077/switchboard
+npm install -g https://github.com/alo077/switchboard/archive/refs/heads/main.tar.gz
 switchboard
 ```
 
 ### Pin to a specific release tag
 ```bash
-npm install -g github:alo077/switchboard#v0.1.0
+npm install -g https://github.com/alo077/switchboard/archive/refs/tags/v0.1.0.tar.gz
+switchboard
 ```
+
+### Run directly without installing
+```bash
+npx https://github.com/alo077/switchboard/archive/refs/heads/main.tar.gz
+```
+
+> **Windows PowerShell tip**: If PowerShell blocks `npm` or `switchboard` due to execution policy, use `npm.cmd` and `switchboard.cmd` (or Command Prompt), or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. On first launch, Switchboard automatically finishes setting up the Electron runtime if npm skipped `postinstall`.
 
 Useful CLI flags:
 ```bash

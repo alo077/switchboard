@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict'
 
-const { spawn } = require('node:child_process')
+const { spawn, spawnSync } = require('node:child_process')
+const fs = require('node:fs')
 const path = require('node:path')
 const pkg = require('../package.json')
 
@@ -27,11 +28,53 @@ Any additional Electron/Chromium flags are forwarded automatically.`)
   process.exit(0)
 }
 
-const electronPath = require('electron')
-const appRoot = path.resolve(__dirname, '..')
+function resolveElectronBinary(env) {
+  try {
+    const resolved = require('electron')
+    if (typeof resolved === 'string' && fs.existsSync(resolved)) {
+      return resolved
+    }
+  } catch {
+    // Electron binary has not been downloaded yet (e.g., npm skipped postinstall).
+  }
 
+  let electronPkgDir
+  try {
+    electronPkgDir = path.dirname(require.resolve('electron/package.json'))
+  } catch (err) {
+    console.error('Switchboard could not locate the electron package:', err.message)
+    process.exit(1)
+  }
+
+  const installScript = path.join(electronPkgDir, 'install.js')
+  if (!fs.existsSync(installScript)) {
+    console.error(`Electron installer script not found at ${installScript}`)
+    process.exit(1)
+  }
+
+  console.error('Setting up Electron runtime for Switchboard (first run only)...')
+  const setup = spawnSync(process.execPath, [installScript], {
+    stdio: 'inherit',
+    env
+  })
+  if (setup.status !== 0) {
+    console.error('Failed to download Electron runtime for Switchboard.')
+    process.exit(setup.status ?? 1)
+  }
+
+  try {
+    delete require.cache[require.resolve('electron')]
+  } catch {
+    // ignore cache clear error
+  }
+  return require('electron')
+}
+
+const appRoot = path.resolve(__dirname, '..')
 const env = { ...process.env }
 delete env.ELECTRON_RUN_AS_NODE
+
+const electronPath = resolveElectronBinary(env)
 
 const child = spawn(electronPath, [appRoot, ...args], {
   stdio: 'inherit',
