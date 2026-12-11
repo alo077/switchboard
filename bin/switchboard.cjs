@@ -3,6 +3,8 @@
 
 const { spawn, spawnSync } = require('node:child_process')
 const fs = require('node:fs')
+const { createRequire } = require('node:module')
+const os = require('node:os')
 const path = require('node:path')
 const pkg = require('../package.json')
 
@@ -28,15 +30,68 @@ Any additional Electron/Chromium flags are forwarded automatically.`)
   process.exit(0)
 }
 
-function resolveElectronBinary(env) {
+function getElectronPlatformPath() {
+  const platform = process.env.npm_config_platform || os.platform()
+  switch (platform) {
+    case 'mas':
+    case 'darwin':
+      return 'Electron.app/Contents/MacOS/Electron'
+    case 'freebsd':
+    case 'openbsd':
+    case 'linux':
+      return 'electron'
+    case 'win32':
+      return 'electron.exe'
+    default:
+      throw new Error(`Electron builds are not available on platform: ${platform}`)
+  }
+}
+
+function tryRequireElectron() {
+  try {
+    delete require.cache[require.resolve('electron')]
+  } catch {
+    // ignore if not cached yet
+  }
   try {
     const resolved = require('electron')
     if (typeof resolved === 'string' && fs.existsSync(resolved)) {
       return resolved
     }
   } catch {
-    // Electron binary has not been downloaded yet (e.g., npm skipped postinstall).
+    // not installed yet
   }
+  return null
+}
+
+function extractArchive(zipPath, distDir) {
+  fs.rmSync(distDir, { recursive: true, force: true })
+  fs.mkdirSync(distDir, { recursive: true })
+
+  if (process.platform === 'win32') {
+    const tarRes = spawnSync('tar', ['-xf', zipPath, '-C', distDir], { stdio: 'inherit' })
+    if (tarRes.status === 0) return
+
+    const psRes = spawnSync(
+      'powershell',
+      ['-NoProfile', '-Command', 'Expand-Archive', '-Force', '-LiteralPath', zipPath, '-DestinationPath', distDir],
+      { stdio: 'inherit' }
+    )
+    if (psRes.status === 0) return
+    throw new Error('Failed to extract Electron archive with tar or Expand-Archive.')
+  }
+
+  const unzipRes = spawnSync('unzip', ['-q', '-o', zipPath, '-d', distDir], { stdio: 'inherit' })
+  if (unzipRes.status === 0) return
+
+  const tarRes = spawnSync('tar', ['-xf', zipPath, '-C', distDir], { stdio: 'inherit' })
+  if (tarRes.status === 0) return
+  throw new Error('Failed to extract Electron archive with unzip or tar.')
+}
+
+async function resolveElectronBinary(env) {
+  const existing = tryRequireElectron()
+  if (existing) return existing
 
   let electronPkgDir
   try {
@@ -53,56 +108,91 @@ function resolveElectronBinary(env) {
   }
 
   console.error('Setting up Electron runtime for Switchboard (first run only)...')
-  const setup = spawnSync(process.execPath, [installScript], {
+  spawnSync(process.execPath, [installScript], {
     stdio: 'inherit',
     env
   })
-  if (setup.status !== 0) {
-    console.error('Failed to download Electron runtime for Switchboard.')
-    process.exit(setup.status ?? 1)
+
+  const afterStandard = tryRequireElectron()
+  if (afterStandard) return afterStandard
+
+  // Node 26+ breaks extract-zip/yauzl inside electron/install.js; extract via @electron/get + system extractor
+  const electronPkg = require(path.join(electronPkgDir, 'package.json'))
+  const checksumsPath = path.join(electronPkgDir, 'checksums.json')
+  const checksums = fs.existsSync(checksumsPath) ? require(checksumsPath) : undefined
+  const electronRequire = createRequire(installScript)
+  const { downloadArtifact } = electronRequire('@electron/get')
+
+  const platform = process.env.npm_config_platform || process.platform
+  const arch = process.env.npm_config_arch || process.arch
+  const platformPath = getElectronPlatformPath()
+
+  const zipPath = await downloadArtifact({
+    version: electronPkg.version,
+    artifactName: 'electron',
+    checksums,
+    platform,
+    arch
+  })
+
+  const distDir = path.join(electronPkgDir, 'dist')
+  extractArchive(zipPath, distDir)
+
+  const srcTypeDefs = path.join(distDir, 'electron.d.ts')
+  const targetTypeDefs = path.join(electronPkgDir, 'electron.d.ts')
+  if (fs.existsSync(srcTypeDefs)) {
+    fs.renameSync(srcTypeDefs, targetTypeDefs)
   }
 
-  try {
-    delete require.cache[require.resolve('electron')]
-  } catch {
-    // ignore cache clear error
+  fs.writeFileSync(path.join(electronPkgDir, 'path.txt'), platformPath, 'utf-8')
+
+  const afterFallback = tryRequireElectron()
+  if (!afterFallback) {
+    throw new Error('Electron runtime binary could not be verified after extraction.')
   }
-  return require('electron')
+  return afterFallback
 }
 
-const appRoot = path.resolve(__dirname, '..')
-const env = { ...process.env }
-delete env.ELECTRON_RUN_AS_NODE
+async function main() {
+  const appRoot = path.resolve(__dirname, '..')
+  const env = { ...process.env }
+  delete env.ELECTRON_RUN_AS_NODE
 
-const electronPath = resolveElectronBinary(env)
+  const electronPath = await resolveElectronBinary(env)
 
-const child = spawn(electronPath, [appRoot, ...args], {
-  stdio: 'inherit',
-  env
-})
+  const child = spawn(electronPath, [appRoot, ...args], {
+    stdio: 'inherit',
+    env
+  })
 
-const forwardSignal = (signal) => {
-  if (!child.killed) {
-    try {
-      child.kill(signal)
-    } catch {
-      // ignore if child already exited
+  const forwardSignal = (signal) => {
+    if (!child.killed) {
+      try {
+        child.kill(signal)
+      } catch {
+        // ignore if child already exited
+      }
     }
   }
+
+  process.on('SIGINT', () => forwardSignal('SIGINT'))
+  process.on('SIGTERM', () => forwardSignal('SIGTERM'))
+
+  child.on('error', (err) => {
+    console.error('Failed to launch Switchboard:', err.message)
+    process.exit(1)
+  })
+
+  child.on('exit', (code, signal) => {
+    if (signal) {
+      process.kill(process.pid, signal)
+      return
+    }
+    process.exit(code ?? 0)
+  })
 }
 
-process.on('SIGINT', () => forwardSignal('SIGINT'))
-process.on('SIGTERM', () => forwardSignal('SIGTERM'))
-
-child.on('error', (err) => {
-  console.error('Failed to launch Switchboard:', err.message)
+main().catch((err) => {
+  console.error('Failed to start Switchboard:', err instanceof Error ? err.message : err)
   process.exit(1)
-})
-
-child.on('exit', (code, signal) => {
-  if (signal) {
-    process.kill(process.pid, signal)
-    return
-  }
-  process.exit(code ?? 0)
 })
