@@ -1,0 +1,16 @@
+src/
+tests/
+.github/
+*.tsbuildinfo
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+vitest.config.ts
+tsconfig.json
+tsconfig.node.json
+tsconfig.web.json
+electron.vite.config.ts
+*.tgz
+dist/

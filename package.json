@@ -1,0 +1,78 @@
+{
+  "name": "@alo077/switchboard",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Ashwath Ram Subramanian <s.ashwathram@gmail.com>",
+  "description": "Switchboard - Intelligent AI Subscription & Free-Tier Router",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alo077/switchboard.git"
+  },
+  "homepage": "https://github.com/alo077/switchboard#readme",
+  "bugs": {
+    "url": "https://github.com/alo077/switchboard/issues"
+  },
+  "main": "./out/main/index.js",
+  "bin": {
+    "switchboard": "./bin/switchboard.cjs"
+  },
+  "files": [
+    "bin/",
+    "out/",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "ai",
+    "llm",
+    "electron",
+    "claude",
+    "chatgpt",
+    "gemini",
+    "router",
+    "mcp",
+    "artifacts",
+    "switchboard"
+  ],
+  "scripts": {
+    "start": "node ./bin/switchboard.cjs",
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "smoke": "electron-vite build && node ./bin/switchboard.cjs --smoke-test",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "electron": "^36.3.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.8",
+    "@types/node": "^22.15.29",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.1",
+    "electron-vite": "^3.1.0",
+    "katex": "^0.18.10",
+    "lucide-react": "^0.511.0",
+    "mermaid": "^12.4.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4",
+    "zustand": "^5.0.5"
+  }
+}

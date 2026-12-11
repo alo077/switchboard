@@ -1,0 +1,12 @@
+node_modules/
+out/
+dist/
+.vite/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+
+*.tsbuildinfo
+*.tgz

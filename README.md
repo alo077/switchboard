@@ -1,0 +1,62 @@
+# Switchboard
+
+Switchboard is a desktop AI orchestrator that intelligently routes prompts across your existing web subscriptions (Claude.ai, ChatGPT, Gemini Web), local subscription CLIs, and free-tier endpoints using **Artificial Analysis** intelligence, coding, agentic, and speed benchmarks—while preserving a shared SQLite conversation memory pool across provider failovers and limits.
+
+## Quick Start
+
+Requires **Node.js 22+** (uses built-in `node:sqlite`).
+
+### Run directly with `npx`
+```bash
+npx @alo077/switchboard
+```
+
+### Or install globally
+```bash
+npm install -g @alo077/switchboard
+switchboard
+```
+
+Useful CLI flags:
+```bash
+switchboard --version
+switchboard --help
+switchboard --smoke-test
+```
+
+## Features
+
+- **No API Key Required (Web Tabs Bridge)**: Sign in once to Claude.ai, ChatGPT, or Gemini Web inside isolated session partitions and chat from one unified composer with per-platform model switching.
+- **Artificial Analysis Routing Policies**: Switch between **Smart Quota Stretcher**, **Max Intelligence (AA)**, **Fastest Response (AA TPS)**, and **Manual Pin + Failover**.
+- **Shared Memory Pool**: Cross-provider SQLite + FTS5 conversation memory so context transfers cleanly when switching models or hitting rate limits.
+- **Rich Versioned Artifacts**: Live previews, clipboard copy, and real binary downloads for HTML, SVG, Mermaid, Markdown, multi-language Code, PDF, Images, CSV/TSV, Word (`.docx`, `.doc`, `.rtf`), Excel (`.xlsx`, `.xls`), and PowerPoint (`.pptx`, `.ppt`).
+- **Temporary / Incognito Chat**: Ephemeral provider incognito routing with zero local history or memory persistence.
+- **Persistent Drafts & Attachments**: Per-thread prompt drafts, clipboard image paste, drag-and-drop, and file attachments across tab switches and restarts.
+- **Smooth Light / Dark / System Themes**: Instant animated theme switching plus 1-click Web Tab session account switching.
+
+## Local Development
+
+```bash
+git clone https://github.com/alo077/switchboard.git
+cd switchboard
+npm install
+npm run dev
+```
+
+### Verification Commands
+
+```bash
+npm run typecheck
+npm run test
+npm run build
+npm run smoke
+```
+
+## Platform Notes
+
+- **Node.js `>=22.0.0`** is required.
+- On Linux desktop environments without Electron's setuid sandbox configured, pass `--no-sandbox` if needed.
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
