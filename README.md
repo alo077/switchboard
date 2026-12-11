@@ -25,12 +25,27 @@ switchboard
 npx https://github.com/alo077/switchboard/archive/refs/heads/main.tar.gz
 ```
 
-> **Windows PowerShell tip**: If PowerShell blocks `npm` or `switchboard` due to execution policy, use `npm.cmd` and `switchboard.cmd` (or Command Prompt), or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. On first launch, Switchboard automatically finishes setting up the Electron runtime if npm skipped `postinstall`.
+> **Windows PowerShell tip**: If PowerShell blocks `npm` or `switchboard` due to execution policy, use `npm.cmd` and `switchboard.cmd` (or Command Prompt), or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+>
+> **Note on `npm warn install-scripts ... electron`**: On npm 11+, npm prints a warning if `electron`'s `postinstall` script isn't explicitly allowlisted. You can safely ignore that warning (and do **not** run `npm install -g --allow-scripts=electron` alone without the URL)—on first run, `switchboard` automatically finishes setting up Electron and creates desktop/app shortcuts.
+
+### Desktop & App Menu Shortcuts
+
+On first launch (without `--smoke-test`), Switchboard automatically registers as a native desktop app:
+- **Windows**: Creates Start Menu (`Programs\Switchboard.lnk`) and Desktop (`Switchboard.lnk`) shortcuts pointing directly to the Switchboard GUI (no terminal window).
+- **Linux**: Installs `~/.local/share/applications/switchboard.desktop`, `~/.local/share/icons/hicolor/256x256/apps/switchboard.png`, and a Desktop launcher if `~/Desktop` exists.
+
+Manage shortcuts manually:
+```bash
+switchboard --install-shortcut
+switchboard --uninstall-shortcut
+```
 
 Useful CLI flags:
 ```bash
 switchboard --version
 switchboard --help
+switchboard --no-shortcut
 switchboard --smoke-test
 ```
 

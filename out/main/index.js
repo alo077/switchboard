@@ -10367,6 +10367,15 @@ class WebTabManager {
   }
 }
 registerMediaProxyScheme();
+electron.app.setName("Switchboard");
+if (process.platform === "win32") {
+  electron.app.setAppUserModelId("com.switchboard.app");
+}
+function resolveAppIconPath() {
+  const iconFile = process.platform === "win32" ? "icon.ico" : "icon.png";
+  const candidate = node_path.join(__dirname, "../../assets", iconFile);
+  return node_fs.existsSync(candidate) ? candidate : void 0;
+}
 let db = null;
 let webTabManager = null;
 let mcpHost = null;
@@ -10706,6 +10715,7 @@ function configureCsp() {
   });
 }
 function createMainWindow(tabs) {
+  const appIconPath = resolveAppIconPath();
   const win = new electron.BrowserWindow({
     width: 1320,
     height: 840,
@@ -10714,6 +10724,7 @@ function createMainWindow(tabs) {
     show: false,
     backgroundColor: electron.nativeTheme.shouldUseDarkColors ? "#191918" : "#F7F6F2",
     title: "Switchboard",
+    ...appIconPath ? { icon: appIconPath } : {},
     autoHideMenuBar: true,
     webPreferences: {
       preload: node_path.join(__dirname, "../preload/index.js"),

@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { app, BrowserWindow, nativeTheme, session, shell } from 'electron'
@@ -22,6 +22,16 @@ import { registerMediaProxyProtocol, registerMediaProxyScheme } from './webviews
 import { WebTabManager } from './webviews/webTabManager'
 
 registerMediaProxyScheme()
+app.setName('Switchboard')
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.switchboard.app')
+}
+
+function resolveAppIconPath(): string | undefined {
+  const iconFile = process.platform === 'win32' ? 'icon.ico' : 'icon.png'
+  const candidate = join(__dirname, '../../assets', iconFile)
+  return existsSync(candidate) ? candidate : undefined
+}
 
 let db: SwitchboardDatabase | null = null
 let webTabManager: WebTabManager | null = null
@@ -414,6 +424,7 @@ function configureCsp(): void {
 }
 
 function createMainWindow(tabs: WebTabManager): BrowserWindow {
+  const appIconPath = resolveAppIconPath()
   const win = new BrowserWindow({
     width: 1320,
     height: 840,
@@ -422,6 +433,7 @@ function createMainWindow(tabs: WebTabManager): BrowserWindow {
     show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#191918' : '#F7F6F2',
     title: 'Switchboard',
+    ...(appIconPath ? { icon: appIconPath } : {}),
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

@@ -18,6 +18,7 @@
     "switchboard": "bin/switchboard.cjs"
   },
   "files": [
+    "assets/",
     "bin/",
     "out/",
     "README.md",
@@ -46,6 +47,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "smoke": "electron-vite build && node ./bin/switchboard.cjs --smoke-test",
+    "postinstall": "node ./bin/desktopIntegration.cjs --postinstall",
     "prepack": "npm run build"
   },
   "dependencies": {
