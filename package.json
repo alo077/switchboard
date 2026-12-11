@@ -46,7 +46,6 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "smoke": "electron-vite build && node ./bin/switchboard.cjs --smoke-test",
-    "prepare": "npm run build",
     "prepack": "npm run build"
   },
   "dependencies": {
