@@ -1,6 +1,7 @@
 {
-  "name": "@alo077/switchboard",
+  "name": "switchboard",
   "version": "0.1.0",
+  "private": true,
   "license": "MIT",
   "author": "Ashwath Ram Subramanian <s.ashwathram@gmail.com>",
   "description": "Switchboard - Intelligent AI Subscription & Free-Tier Router",
@@ -22,9 +23,6 @@
     "README.md",
     "LICENSE"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
   "engines": {
     "node": ">=22.0.0"
   },
@@ -48,8 +46,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "smoke": "electron-vite build && node ./bin/switchboard.cjs --smoke-test",
-    "prepack": "npm run build",
-    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+    "prepare": "npm run build",
+    "prepack": "npm run build"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

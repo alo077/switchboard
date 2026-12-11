@@ -6,15 +6,22 @@ Switchboard is a desktop AI orchestrator that intelligently routes prompts acros
 
 Requires **Node.js 22+** (uses built-in `node:sqlite`).
 
-### Run directly with `npx`
+> **Repository Access**: While `alo077/switchboard` is set to **Private**, only authenticated GitHub collaborators (via GitHub HTTPS / SSH credentials) can install from it. Switch repository visibility to **Public** on GitHub to let anyone install directly.
+
+### Run directly from GitHub with `npx`
 ```bash
-npx @alo077/switchboard
+npx github:alo077/switchboard
 ```
 
-### Or install globally
+### Or install globally from GitHub
 ```bash
-npm install -g @alo077/switchboard
+npm install -g github:alo077/switchboard
 switchboard
+```
+
+### Pin to a specific release tag
+```bash
+npm install -g github:alo077/switchboard#v0.1.0
 ```
 
 Useful CLI flags:
